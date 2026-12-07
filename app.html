@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ реакций</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 16px;
+            background: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+        }
+        h3 { margin-top: 0; }
+        .row {
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--tg-theme-secondary-bg-color, #f1f1f1);
+        }
+        .row label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+        input[type=range] { width: 100%; }
+        .val { font-weight: bold; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #fff);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+        .total {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+            opacity: .8;
+        }
+    </style>
+</head>
+<body>
+    <h3>Выберите количество</h3>
+    <div id="rows"></div>
+    <div class="total" id="total">Всего: 0</div>
+    <button onclick="order()">Заказать</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const reactions = [
+            '👍','👌','😁','😱','❤️','😡','👎','🤯','🤔','🤡',
+            '🔥','🎉','💩','👏','🤮','😭','💋','💯','🙏','Репосты'
+        ];
+
+        const rows = document.getElementById('rows');
+        reactions.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'row';
+            div.innerHTML =
+                '<label>' + r +
+                ' <span class="val" id="val-' + r + '">0</span></label>' +
+                '<input type="range" min="0" max="1000" value="0" ' +
+                'id="slider-' + r + '" oninput="update()">';
+            rows.appendChild(div);
+        });
+
+        function update() {
+            let total = 0;
+            reactions.forEach(r => {
+                const v = parseInt(document.getElementById('slider-' + r).value) || 0;
+                document.getElementById('val-' + r).innerText = v;
+                total += v;
+            });
+            document.getElementById('total').innerText = 'Всего: ' + total;
+        }
+
+        function order() {
+            const data = {};
+            let total = 0;
+            reactions.forEach(r => {
+                const v = parseInt(document.getElementById('slider-' + r).value) || 0;
+                if (v > 0) { data[r] = v; total += v; }
+            });
+            if (total === 0) {
+                tg.showAlert('Выберите хотя бы одну реакцию');
+                return;
+            }
+            tg.sendData(JSON.stringify(data));
+            tg.close();
+        }
+    </script>
+</body>
+</html>
