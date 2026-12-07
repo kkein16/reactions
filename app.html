@@ -8,40 +8,55 @@
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            padding: 16px;
+            padding: 12px;
             background: var(--tg-theme-bg-color, #fff);
             color: var(--tg-theme-text-color, #000);
         }
-        h3 { margin-top: 0; }
+        h3 { margin: 0 0 8px 0; font-size: 16px; }
         .row {
-            margin-bottom: 12px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            background: var(--tg-theme-secondary-bg-color, #f1f1f1);
-        }
-        .row label {
             display: flex;
-            justify-content: space-between;
-            font-size: 18px;
+            align-items: center;
+            gap: 8px;
             margin-bottom: 6px;
         }
-        input[type=range] { width: 100%; }
-        .val { font-weight: bold; }
-        button {
-            width: 100%;
-            padding: 14px;
-            background: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #fff);
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            margin-top: 12px;
+        .emoji {
+            width: 32px;
+            text-align: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        input[type=range] {
+            flex: 1;
+            min-width: 0;
+        }
+        .val {
+            width: 42px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 15px;
+            flex-shrink: 0;
         }
         .total {
             text-align: center;
-            margin: 10px 0;
-            font-size: 14px;
+            margin: 8px 0;
+            font-size: 13px;
             opacity: .8;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #fff);
+        }
+        .btn-secondary {
+            background: var(--tg-theme-secondary-bg-color, #e0e0e0);
+            color: var(--tg-theme-text-color, #000);
         }
     </style>
 </head>
@@ -49,7 +64,8 @@
     <h3>Выберите количество</h3>
     <div id="rows"></div>
     <div class="total" id="total">Всего: 0</div>
-    <button onclick="order()">Заказать</button>
+    <button class="btn btn-primary" onclick="order('smmstay')">Заказать 1 (smmstay)</button>
+    <button class="btn btn-secondary" onclick="order('fortunesmm')">Заказать 2 (fortunesmm)</button>
 
     <script>
         const tg = window.Telegram.WebApp;
@@ -65,10 +81,10 @@
             const div = document.createElement('div');
             div.className = 'row';
             div.innerHTML =
-                '<label>' + r +
-                ' <span class="val" id="val-' + r + '">0</span></label>' +
+                '<span class="emoji">' + r + '</span>' +
                 '<input type="range" min="0" max="1000" value="0" ' +
-                'id="slider-' + r + '" oninput="update()">';
+                'id="slider-' + r + '" oninput="update()">' +
+                '<span class="val" id="val-' + r + '">0</span>';
             rows.appendChild(div);
         });
 
@@ -82,8 +98,8 @@
             document.getElementById('total').innerText = 'Всего: ' + total;
         }
 
-        function order() {
-            const data = {};
+        function order(mode) {
+            const data = { mode: mode };
             let total = 0;
             reactions.forEach(r => {
                 const v = parseInt(document.getElementById('slider-' + r).value) || 0;
